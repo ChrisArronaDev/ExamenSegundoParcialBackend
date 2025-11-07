@@ -1,0 +1,13 @@
+{
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "assets": [
+      {
+        "include": "products/products.json",
+        "outDir": "dist/products"
+      }
+    ],
+    "watchAssets": true
+  }
+}
