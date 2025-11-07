@@ -1,53 +1,53 @@
 import { Injectable } from '@nestjs/common';
-import { Low } from 'lowdb';
-import { JSONFile } from 'lowdb/node';
-import { nanoid } from 'nanoid';
+import * as fs from 'fs';
 import * as path from 'path';
-
-export interface Sale {
-  saleId: string;
-  itemId: number;
-  title: string;
-  price: number;
-  quantity: number;
-  total: number;
-  buyerName: string;
-  createdAt: string;
-}
-
-interface DBSchema {
-  sales: Sale[];
-}
 
 @Injectable()
 export class SalesService {
-  private db: Low<DBSchema>;
+  private salesFilePath: string;
 
   constructor() {
-    const file = path.join(__dirname, 'db.json');
-    const adapter = new JSONFile<DBSchema>(file);
-    this.db = new Low(adapter, { sales: [] });
-    this.db.read();
+    // 📁 Guardamos las ventas en un archivo local (sales.json)
+    this.salesFilePath = path.join(process.cwd(), 'src', 'sales', 'sales.json');
+
+    // Si no existe el archivo, lo creamos vacío
+    if (!fs.existsSync(this.salesFilePath)) {
+      fs.writeFileSync(this.salesFilePath, JSON.stringify([]));
+    }
   }
 
-  async addSale(item, quantity = 1, buyerName = 'guest') {
-    const sale: Sale = {
-      saleId: nanoid(),
-      itemId: item.id,
-      title: item.title,
-      price: item.price,
-      quantity,
-      total: Number((item.price * quantity).toFixed(2)),
-      buyerName,
-      createdAt: new Date().toISOString(),
-    };
-    this.db.data.sales.push(sale);
-    await this.db.write();
-    return sale;
+  // ✅ Obtener todas las ventas
+  getAllSales() {
+    const data = fs.readFileSync(this.salesFilePath, 'utf8');
+    try {
+      return JSON.parse(data);
+    } catch {
+      return [];
+    }
   }
 
-  async listSales() {
-    await this.db.read();
-    return this.db.data.sales;
+  // ✅ Registrar nueva venta
+  addSale(saleData: any) {
+    try {
+      const sales = this.getAllSales();
+
+      const newSale = {
+        id: sales.length + 1,
+        productId: saleData.productId,
+        title: saleData.title,
+        price: saleData.price,
+        quantity: saleData.quantity || 1,
+        total: saleData.price * (saleData.quantity || 1),
+        date: new Date().toISOString(),
+      };
+
+      sales.push(newSale);
+      fs.writeFileSync(this.salesFilePath, JSON.stringify(sales, null, 2));
+
+      return { success: true, sale: newSale };
+    } catch (err) {
+      console.error('❌ Error al registrar venta:', err);
+      return { success: false, error: err.message };
+    }
   }
 }

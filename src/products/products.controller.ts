@@ -5,16 +5,15 @@ import { ProductsService } from './products.service';
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
+  // GET /api/items?q=beauty
   @Get()
-  getItems(@Query('q') q?: string) {
-    const results = this.productsService.findAll(q);
-    return { total: results.length, results };
+  getItems(@Query('q') query?: string) {
+    return this.productsService.search(query);
   }
 
+  // GET /api/items/:id
   @Get(':id')
-  getItem(@Param('id') id: number) {
-    const item = this.productsService.findOne(id);
-    if (!item) return { error: 'Item not found' };
-    return item;
+  getItemById(@Param('id') id: string) {
+    return this.productsService.findById(Number(id));
   }
 }

@@ -1,12 +1,18 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import cors from 'cors';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.use(cors({ origin: '*' })); // cambia '*' por tu dominio Netlify en prod
+
+  // ✅ Habilitar CORS correctamente (sin importar "cors")
+  app.enableCors({
+    origin: '*', // cámbialo por tu dominio Netlify cuando subas el frontend
+  });
+
   app.setGlobalPrefix('api');
-  await app.listen(process.env.PORT || 5050);
-  console.log(`🚀 Servidor corriendo en puerto ${process.env.PORT || 5050}`);
+  const port = process.env.PORT || 5050;
+  await app.listen(port);
+  console.log(`🚀 Servidor corriendo en http://localhost:${port}/api`);
 }
+
 bootstrap();

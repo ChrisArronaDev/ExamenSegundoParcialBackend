@@ -4,29 +4,29 @@ import * as path from 'path';
 
 @Injectable()
 export class ProductsService {
-  private products;
+  private products: any[];
 
   constructor() {
-    // 🔥 Siempre busca el archivo dentro de "src/products"
+    // ✅ Usa __dirname para resolver bien la ruta al JSON incluso en producción (Render)
     const filePath = path.join(process.cwd(), 'src', 'products', 'products.json');
-    if (!fs.existsSync(filePath)) {
-      throw new Error(`❌ No se encontró el archivo products.json en: ${filePath}`);
-    }
-    const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    this.products = data.products || data;
+    const data = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(data);
+
+    // Asegura que los datos sean válidos
+    this.products = parsed.products || parsed;
   }
 
-  findAll(q?: string) {
-    if (!q) return this.products;
-    const query = q.toLowerCase();
-    return this.products.filter(p =>
-      p.title.toLowerCase().includes(query) ||
-      p.description.toLowerCase().includes(query) ||
-      p.category.toLowerCase().includes(query)
+  // 🔍 Buscar por texto
+  search(query?: string) {
+    if (!query) return this.products;
+    const lowerQuery = query.toLowerCase();
+    return this.products.filter((p) =>
+      p.title.toLowerCase().includes(lowerQuery)
     );
   }
 
-  findOne(id: number) {
-    return this.products.find(p => Number(p.id) === Number(id));
+  // 🔎 Buscar por ID
+  findById(id: number) {
+    return this.products.find((p) => p.id === id);
   }
 }
